@@ -1,8 +1,7 @@
 version       = "0.1.0"
-description   = "G-Code parser"
+description   = "Nim Port of cri_lib"
 license       = "MIT"
 srcDir        = "."
-bin           = @["geecode"]
 
 requires "nim >= 2.0.0"
 
