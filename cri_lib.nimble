@@ -6,3 +6,5 @@ bin           = @["geecode"]
 
 requires "nim >= 2.0.0"
 
+feature "reference":
+  requires "https://github.com/CommonplaceRobotics/CRI-Python-Lib/[Python]"
