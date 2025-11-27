@@ -144,8 +144,8 @@ proc waitForAnswer(controller: CRIController; messageId: string;
   none(string)
 
 proc parseMessage*(controller: CRIController; message: string) {.gcsafe.} =
-  controller.parser.robot_state = controller.robot_state
-  controller.parser.robot_state_lock = controller.robot_state_lock.addr
+  #controller.parser.robot_state = controller.robot_state
+  #controller.parser.robot_state_lock = controller.robot_state_lock.addr
   if (let notification = controller.parser.parseMessage(message); notification.isSome):
     let n = notification.get()
     if n.answer == "status" and controller.status_callback != nil:
