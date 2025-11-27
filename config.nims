@@ -1,5 +1,6 @@
 # NimScript configuration and tasks for this repo
 switch("nimcache", ".nimcache")
+switch("threads", "on")
 
 import std/[os, strformat, strutils]
 

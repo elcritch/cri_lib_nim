@@ -1,7 +1,7 @@
 ## Nim port of the Python `cri_lib` package initializer.
 ## Exposes the same surface objects and parser/controller helpers used by the tests.
 
-import std/[deques, locks, options, strutils, tables]
+import std/[deques, locks, options, tables]
 
 type
   CRIError* = object of CatchableError
@@ -200,9 +200,11 @@ type
 
   Event* = ref object
     flag*: bool
+    lock: Lock
 
   CanQueue* = ref object
     data: Deque[CanMessage]
+    lock: Lock
 
 const
   OperationModeNotEnabled* = OperationMode(-1)
@@ -222,27 +224,41 @@ template withLock*(lockPtr: ptr Lock; body: untyped) =
       release(lockPtr[])
 
 proc newEvent*(): Event =
-  Event(flag: false)
+  new(result)
+  result.flag = false
+  initLock(result.lock)
 
 proc set*(e: Event) =
   if e != nil:
-    e.flag = true
+    withLock(e.lock.addr):
+      e.flag = true
 
 proc isSet*(e: Event): bool =
   if e == nil:
     return false
-  e.flag
+  withLock(e.lock.addr):
+    result = e.flag
 
 proc newCanQueue*(): CanQueue =
-  CanQueue(data: initDeque[CanMessage]())
+  new(result)
+  result.data = initDeque[CanMessage]()
+  initLock(result.lock)
 
 proc put_nowait*(q: CanQueue; msg: CanMessage) =
-  q.data.addLast(msg)
+  withLock(q.lock.addr):
+    q.data.addLast(msg)
 
 proc get_nowait*(q: CanQueue): CanMessage =
-  if q.data.len == 0:
-    raise newException(ValueError, "Queue is empty")
-  result = q.data.popFirst()
+  withLock(q.lock.addr):
+    if q.data.len == 0:
+      raise newException(ValueError, "Queue is empty")
+    result = q.data.popFirst()
+
+proc try_get*(q: CanQueue): Option[CanMessage] =
+  withLock(q.lock.addr):
+    if q.data.len == 0:
+      return none(CanMessage)
+    result = some(q.data.popFirst())
 
 proc initOperationInfo*(): OperationInfo =
   OperationInfo(

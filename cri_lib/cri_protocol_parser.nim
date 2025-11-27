@@ -1,4 +1,4 @@
-import std/[deques, locks, options, strutils, tables]
+import std/[locks, options, strutils, tables]
 
 import ./robot_state
 
