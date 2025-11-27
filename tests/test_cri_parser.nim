@@ -1,6 +1,6 @@
 import std/[sequtils, tables, unittest]
 
-import ../cri_lib
+import cri_lib
 
 proc approxEqualSeq(a, b: seq[float]; tol = 1e-6): bool =
   if a.len != b.len:

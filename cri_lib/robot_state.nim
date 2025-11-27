@@ -204,15 +204,6 @@ type
   CanQueue* = ref object
     data: Deque[CanMessage]
 
-  CRIController* = object
-    robot_state*: RobotState
-    robot_state_lock*: Lock
-    parser*: CRIProtocolParser
-    answer_events*: Table[string, Event]
-    error_messages*: Table[string, string]
-    can_queue*: CanQueue
-    status_callback*: proc (state: RobotState) {.closure.}
-
 const
   OperationModeNotEnabled* = OperationMode(-1)
   OperationModeNormal* = OperationMode(0)
@@ -343,15 +334,6 @@ proc positionVariable*(pos: PosVariable): VariableValue =
 
 proc initCRIProtocolParser*(robot_state: var RobotState; robot_state_lock: ptr Lock): CRIProtocolParser =
   CRIProtocolParser(robot_state: robot_state, robot_state_lock: robot_state_lock)
-
-proc initCRIController*(): CRIController =
-  initLock(result.robot_state_lock)
-  result.robot_state = initRobotState()
-  result.parser = initCRIProtocolParser(result.robot_state, result.robot_state_lock.addr)
-  result.answer_events = initTable[string, Event]()
-  result.error_messages = initTable[string, string]()
-  result.can_queue = newCanQueue()
-  result.status_callback = nil
 
 proc `==`*(a, b: VariableValue): bool =
   if a.kind != b.kind:
