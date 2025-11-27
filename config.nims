@@ -4,7 +4,9 @@ switch("threads", "on")
 
 import std/[os, strformat, strutils]
 
-const testDir = "tests"
+const
+  testDir = "tests"
+  examplesDir = "examples"
 
 task test, "Compile and run all tests in tests/":
   withDir(testDir):
@@ -14,3 +16,9 @@ task test, "Compile and run all tests in tests/":
         if not name.startsWith("t"): continue # run only t*.nim files
         echo fmt"[sigils] Running {path}"
         exec fmt"nim c -r {path}"
+
+  if dirExists(examplesDir):
+    for kind, path in walkDir(examplesDir):
+      if kind == pcFile and path.endsWith(".nim"):
+        echo fmt"[sigils] Compiling example {path}"
+        exec fmt"nim c --compileOnly {path}"
